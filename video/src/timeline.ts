@@ -75,7 +75,7 @@ export const T = {
 // ---------- marioneta: poze și emoții pe timeline ----------
 export const POSES: [number, Pose][] = [
 	[0, 'idle'], [T.betty, 'up'], [T.betty + 0.9, 'idle'], [T.cine, 'shrug'], [T.ch1 - 0.2, 'idle'],
-	[T.noua, 'point'], [T.doi + 0.5, 'idle'], [T.bettycom, 'point'], [T.dar1 - 0.2, 'idle'], [T.moderne, 'think'], [T.oras, 'shrug'],
+	[T.noua, 'point'], [T.doi + 0.5, 'idle'], [T.bettycom, 'up'], [T.dar1 - 0.2, 'idle'], [T.moderne, 'think'], [T.oras, 'shrug'],
 	[T.ch2, 'idle'], [T.schimbat, 'point'], [T.linia + 0.8, 'idle'], [T.sai, 'up'], [T.paine - 0.3, 'idle'],
 	[T.regula, 'think'], [T.care, 'shrug'], [T.ch3 + 0.3, 'idle'], [T.grane, 'point'], [T.iar - 0.2, 'idle'],
 	[T.secara, 'point'], [T.urata2 - 0.1, 'idle'], [T.nu, 'up'], [T.cta, 'wave'],

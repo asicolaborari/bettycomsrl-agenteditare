@@ -267,7 +267,7 @@ const SFX: [number, string, number][] = [
 	[0.02, 'whoosh', 0.35], [0.25, 'pop', 0.4], [T.galati, 'pop', 0.4], [T.galati + 1.3, 'pop', 0.35], [T.betty, 'pop', 0.5], [T.betty + 0.02, 'chime', 0.25], [T.cine, 'pop', 0.4],
 	[T.ch1 - 0.25, 'whoosh_wide', 0.45], [T.ch1 + 0.1, 'click', 0.5], [T.ch1 + 0.3, 'pop', 0.35],
 	[T.noua - 0.6, 'page', 0.35], [T.noua - 0.25, 'page', 0.35], [T.noua + 0.1, 'page', 0.35], [T.doi, 'chime', 0.3],
-	[T.bettycom, 'pop', 0.45], [T.bettycom + 0.05, 'chime', 0.22], [T.moderne, 'whoosh', 0.35], [T.oras, 'pop', 0.4],
+	[T.bettycom, 'pop', 0.45], [T.bettycom + 0.05, 'chime', 0.3], [T.bettycom + 0.2, 'coin', 0.25], [T.bettycom + 0.45, 'pop', 0.3], [T.moderne, 'whoosh', 0.35], [T.oras, 'pop', 0.4],
 	[T.ch2 - 0.25, 'whoosh_wide', 0.45], [T.ch2 + 0.05, 'click', 0.5], [T.schimbat, 'switch', 0.5], [T.linia, 'whoosh', 0.3],
 	[T.sai, 'pop', 0.45], [T.sai + 0.15, 'coin', 0.3], [T.paine, 'pop', 0.4], [T.cozonac, 'pop', 0.4], [T.amandine, 'pop', 0.4],
 	[T.eclere, 'pop', 0.4], [T.savarine, 'pop', 0.4], [T.dar2, 'whoosh', 0.3], [T.regula + 0.22, 'stamp', 0.6], [T.care, 'pop', 0.4],
@@ -326,7 +326,7 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 
 	// marioneta
 	const ps = puppetState(t, frame);
-	const heroX = ch === 1 ? lerp(540, 360, eio(lin(t, T.ch1, T.ch1 + 0.4))) : ch === 4 ? 0 : 540;
+	const heroX = ch === 1 ? lerp(540, 360, eio(lin(t, T.ch1, T.ch1 + 0.4))) - 40 * eio(lin(t, T.bettycom - 0.25, T.bettycom + 0.1)) * (1 - eio(lin(t, T.moderne - 0.3, T.moderne))) : ch === 4 ? 0 : 540;
 	const heroIn = 1; // primul cadru e deja plin (retenție)
 	const breathe = 1 + 0.012 * Math.sin(t * 2.6);
 	const hop = (a: number) => (t >= a && t < a + 0.35 ? -Math.sin(((t - a) / 0.35) * Math.PI) * 38 : 0);
@@ -340,8 +340,8 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 	const cards: {a: number; b: number; el: React.ReactNode}[] = [
 		{a: T.galati, b: T.betty - 0.3, el: <Card label="UNDEVA ÎN" value="GALAȚI" />},
 		{a: T.betty, b: T.ch1 - 0.2, el: <Card label="O PÂINE NUMITĂ" value="„BETTY CEA URÂTĂ”" size={70} />},
-		{a: T.noua + 0.3, b: T.dar1 - 0.15, el: <Card label="ÎNFIINȚATĂ ÎN" value="1992" />},
-		{a: T.bettycom, b: T.dar1 - 0.15, el: <Card label="FIRMA" value="BETTY-COM" color="#fff" />},
+		{a: T.noua + 0.3, b: T.bettycom - 0.2, el: <Card label="ÎNFIINȚATĂ ÎN" value="1992" />},
+		{a: T.bettycom + 0.05, b: T.dar1 - 0.15, el: <Card label="SE DESCHIDE" value="BETTY-COM" size={96} />},
 		{a: T.schimbat, b: T.sai - 0.15, el: <Card label="LINIA DE FABRICAȚIE" value="SCHIMBATĂ" />},
 		{a: T.sai, b: T.dar2 - 0.15, el: <Card label="PRODUSE" value={`${Math.round(lerp(0, 60, eout(lin(t, T.sai, T.sai + 1.0))))}+`} size={100} />},
 		{a: T.regula, b: T.ch3 - 0.2, el: <Card label="EXISTĂ O" value="REGULĂ" color={RED} />},
@@ -393,8 +393,33 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 				<Place x={790} y={1000} s={0.78 * vis(t, T.ch1 + 0.35, T.bettycom - 0.25)}>
 					<Calendar year={Math.round(lerp(2026, 1992, eio(lin(t, T.ch1 + 0.7, T.doi))))} font={ANTON} mont={MONT} />
 				</Place>
-				<Place x={790} y={FLOOR} anchor="bottom" s={0.82 * vis(t, T.bettycom, T.moderne - 0.25)}>
+				{/* deschiderea brutăriei: raze aurii în spate, firma se aprinde, scântei, „DESCHIS” pe ușă */}
+				{(() => {
+					const sv = vis(t, T.bettycom, T.moderne - 0.25);
+					if (sv <= 0) return null;
+					const sx = 700, sy = FLOOR - 230;
+					return (
+						<div style={{position: 'absolute', left: 0, top: 0, width: W, height: FLOOR, overflow: 'hidden'}}><div style={{position: 'absolute', left: sx - 520, top: sy - 520, width: 1040, height: 1040, borderRadius: '50%', opacity: 0.55 * clamp(sv), transform: `rotate(${t * 14}deg) scale(${0.6 + 0.4 * eout(lin(t, T.bettycom, T.bettycom + 0.5))})`, background: 'repeating-conic-gradient(rgba(255,210,110,.55) 0deg 9deg, rgba(255,210,110,0) 9deg 24deg)', WebkitMaskImage: 'radial-gradient(closest-side, #000 25%, transparent 100%)', maskImage: 'radial-gradient(closest-side, #000 25%, transparent 100%)'}} /></div>
+					);
+				})()}
+				<Place x={700} y={FLOOR} anchor="bottom" s={0.9 * vis(t, T.bettycom, T.moderne - 0.25)}>
 					<OldShop font={ANTON} sign={eout(lin(t, T.bettycom + 0.15, T.bettycom + 0.5))} />
+				</Place>
+				{(() => {
+					const d = t - (T.bettycom + 0.2);
+					if (d < 0 || d > 0.9 || t > T.moderne - 0.25) return null;
+					const r = rng(77);
+					return Array.from({length: 16}, (_, i) => {
+						const a = (i / 16) * Math.PI * 2 + r() * 0.3;
+						const dist = eout(clamp(d / 0.9)) * (160 + r() * 140);
+						const sz = 14 + r() * 14;
+						return (
+							<div key={i} style={{position: 'absolute', left: 700 + Math.cos(a) * dist * 1.2 - sz / 2, top: FLOOR - 190 + Math.sin(a) * dist - sz / 2, width: sz, height: sz, background: GOLD, opacity: 1 - lin(d, 0.55, 0.9), transform: `rotate(${45 + d * 300}deg)`, boxShadow: '0 0 12px rgba(245,197,66,.9)', borderRadius: 3}} />
+						);
+					});
+				})()}
+				<Place x={700 - 210 * 0.9 + 116 * 0.9} y={FLOOR - 420 * 0.9 + 312 * 0.9} s={vis(t, T.bettycom + 0.45, T.moderne - 0.25)} r={Math.sin((t - T.bettycom) * 7) * 10 * Math.exp(-(t - T.bettycom) * 1.2)} anchor="center">
+					<div style={{background: '#fbf3e2', border: `4px solid ${OUT}`, borderRadius: 8, padding: '2px 10px', fontFamily: MONT, fontWeight: 900, fontSize: 20, letterSpacing: 2, color: '#2f8a3a'}}>DESCHIS</div>
 				</Place>
 				<Place x={760} y={FLOOR} anchor="bottom" s={0.78 * vis(t, T.moderne, T.ch2 - 0.1)}>
 					<div style={{position: 'relative', filter: 'brightness(.55) saturate(.6)'}}>
