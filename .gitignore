@@ -10,3 +10,6 @@ render/test100/
 render/preview*/
 render/render.log
 render/captions.ass
+video/public/sfx/
+video/public/music/
+audio_v1/raw/

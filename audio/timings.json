@@ -1,35 +1,35 @@
 {
- "total": 46.692,
+ "total": 47.09,
  "shots": [
   {
    "shot": "S1",
    "text": "În Galați se face o pâine care chiar se numește... „Betty cea Urâtă”. Cine își botează pâinea așa?",
    "start": 0.0,
-   "end": 7.52
+   "end": 8.684
   },
   {
    "shot": "S2",
    "text": "Povestea începe în o mie nouă sute nouăzeci și doi, când apare Betty-Com. Dar cum ajunge o firmă locală să aibă una dintre cele mai moderne fabrici din oraș?",
-   "start": 7.7,
-   "end": 18.239
+   "start": 8.864,
+   "end": 19.024
   },
   {
    "shot": "S3",
    "text": "Au schimbat toată linia de fabricație. Azi scot peste șaizeci de produse: pâine, cozonac, amandine, eclere, savarine. Dar există o regulă de la care nu se abat. Care?",
-   "start": 18.419,
-   "end": 33.116
+   "start": 19.204,
+   "end": 33.564
   },
   {
    "shot": "S4",
    "text": "„Doar ce-i firesc să fie în pâine.” Grâne românești, coapte pe vatră. Iar Urâta? Secară și cartofi. Urâtă la vedere, nu și la gust.",
-   "start": 33.296,
-   "end": 44.736
+   "start": 33.744,
+   "end": 45.287
   },
   {
    "shot": "S5",
    "text": "Fabrica e în Galați.",
-   "start": 44.916,
-   "end": 46.512
+   "start": 45.467,
+   "end": 46.91
   }
  ]
 }

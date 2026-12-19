@@ -70,10 +70,10 @@ for line in open(a.lines, encoding="utf-8"):
     audio = audio[i0:i1]
     dur = len(audio) / SR
     for w, s, e in words_from_alignment(r.get("normalized_alignment") or r["alignment"]):
-        if re.sub(r"\W", "", w):
+        if re.sub(r"\W", "", w) and not re.match(r"^\[.*\]$", w):
             words.append({"word": w, "start": round(t + max(0, s - off), 3),
                           "end": round(t + min(dur, e - off), 3), "shot": shot})
-    shots.append({"shot": shot, "text": text, "start": round(t, 3), "end": round(t + dur, 3)})
+    shots.append({"shot": shot, "text": re.sub(r"\[[^\]]*\]\s*", "", text), "start": round(t, 3), "end": round(t + dur, 3)})
     chunks += [audio, np.zeros(int(a.gap * SR), dtype=np.float32)]
     print(f"{shot} {dur:5.2f}s  {text}")
     t += dur + a.gap
