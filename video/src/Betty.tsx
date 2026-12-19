@@ -261,12 +261,15 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 				) : null}
 				{PRODUCTS.map((p, k) => {
 					const tIn = [T.paine, T.cozonac, T.amandine, T.eclere, T.savarine][k];
-					const pos = [[215, 690], [865, 690], [215, 960], [865, 960], [540, 820]][k];
+					const pos = [[200, 670], [540, 670], [880, 670], [200, 965], [880, 965]][k]; // 3 sus, 2 jos (mijlocul de jos e capul Urâtei)
 					const s = vis(t, tIn, T.dar2 - 0.1 + k * 0.04);
 					return (
 						<Place key={p.key} x={pos[0]} y={pos[1]} s={s} r={Math.sin(t * 2 + k) * 3}>
 							<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
-								<P3 k={p.key === 'amandina' ? 'amandina' : p.key} w={{paine: 250, cozonac: 230, amandina: 140, ecler: 270, savarina: 190}[p.key]} />
+								{/* poza reală a produsului de pe bettycom.ro, card sticker */}
+								<div style={{width: 200, height: 200, background: '#fff', border: `6px solid ${INK}`, borderRadius: 22, boxShadow: `0 8px 0 ${INK}`, overflow: 'hidden'}}>
+									<Img src={staticFile(`assets/prod_${p.key}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+								</div>
 								<Chip text={p.label} />
 							</div>
 						</Place>
