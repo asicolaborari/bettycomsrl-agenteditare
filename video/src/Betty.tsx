@@ -4,16 +4,13 @@ import React from 'react';
 import {AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont as loadAnton} from '@remotion/google-fonts/Anton';
 import {loadFont as loadMont} from '@remotion/google-fonts/Montserrat';
-import WORDS from './words.json';
-import ENV from './env.json';
-import {OUT, Pose, Puppet} from './Puppet';
+import {BLINKS, BROWS, END, FPS, POSES, T, Wd, at, clamp, eio, eout, lerp, lin, norm, puppetState, rng, words} from './timeline';
+import {OUT} from './Puppet';
 import {Amandina, Belt, Calendar, Cozonac, Ecler, Factory, Hearth, Icon, Loaf, OldShop, Pin, Potato, PRODUCTS, RuleBook, Rye, Savarina, Wheat} from './Props';
 
 const {fontFamily: ANTON} = loadAnton('normal', {subsets: ['latin', 'latin-ext']});
 const {fontFamily: MONT} = loadMont('normal', {weights: ['700', '800', '900'], subsets: ['latin', 'latin-ext']});
 
-export const FPS = 30;
-export const END = 43.0;
 const W = 1080;
 const H = 1920;
 const FLOOR = 1462;
@@ -21,11 +18,7 @@ const GOLD = '#f5c542';
 const RED = '#ff5a4f';
 
 // ---------- utilitare ----------
-const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const lin = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
-const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
-const eio = Easing.bezier(0.45, 0, 0.2, 1);
-const eout = Easing.out(Easing.cubic);
+export {END, FPS};
 // pop cu overshoot (0 → 1.1 → 1), ca în biblioteca finance
 const popS = (t: number, t0: number, d = 0.38) => {
 	if (t < t0) return 0;
@@ -42,62 +35,6 @@ const goldText = (c = GOLD): React.CSSProperties => ({
 	color: 'transparent',
 	filter: `drop-shadow(0 0 18px ${c === GOLD ? 'rgba(245,197,66,.55)' : c === RED ? 'rgba(255,90,79,.5)' : 'rgba(255,255,255,.3)'})`,
 });
-function rng(seed: number) {
-	return () => {
-		seed |= 0;
-		seed = (seed + 0x6d2b79f5) | 0;
-		let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-	};
-}
-
-// ---------- timpii din voce ----------
-type Wd = {w: string; start: number; end: number};
-const words = WORDS as Wd[];
-const norm = (s: string) => s.toLowerCase().replace(/[^a-zăâîșț0-9]/g, '');
-const at = (txt: string, nth = 1) => {
-	let seen = 0;
-	for (const w of words) if (norm(w.w) === norm(txt) && ++seen === nth) return w.start;
-	throw new Error(`cuvânt negăsit: ${txt}#${nth}`);
-};
-const T = {
-	galati: at('Galați'),
-	betty: at('Betty'),
-	cine: at('Cine'),
-	ch1: at('Povestea') - 0.06,
-	noua: at('nouăzeci'),
-	doi: at('doi'),
-	bettycom: at('Betty-Com'),
-	dar1: at('Dar'),
-	moderne: at('moderne'),
-	oras: at('oraș'),
-	ch2: at('Au') - 0.08,
-	schimbat: at('schimbat'),
-	linia: at('linia'),
-	sai: at('șaizeci'),
-	paine: at('pâine', 2),
-	cozonac: at('cozonac'),
-	amandine: at('amandine'),
-	eclere: at('eclere'),
-	savarine: at('savarine'),
-	dar2: at('Dar', 2),
-	regula: at('regulă'),
-	care: at('Care', 3),
-	ch3: at('Doar') - 0.06,
-	pdoar: at('pâine', 3),
-	grane: at('Grâne'),
-	coapte: at('coapte'),
-	iar: at('Iar'),
-	secara: at('Secară'),
-	cartofi: at('cartofi'),
-	urata2: at('Urâtă', 2),
-	nu: at('nu', 2),
-	gust: at('gust'),
-	cta: at('Fabrica') - 0.3,
-	voiceEnd: words[words.length - 1].end,
-};
-
 // ---------- fundaluri ----------
 const STARS = (() => {
 	const r = rng(3);
@@ -303,6 +240,20 @@ const Chip: React.FC<{text: string}> = ({text}) => (
 	<div style={{background: 'rgba(14,10,6,.86)', border: '3px solid rgba(245,197,66,.8)', borderRadius: 16, padding: '4px 16px', fontFamily: MONT, fontWeight: 900, fontSize: 26, letterSpacing: 3, color: GOLD, whiteSpace: 'nowrap'}}>{text}</div>
 );
 
+// ---------- 3D din Blender ----------
+// produsele (blender/props3d.py), decupate pe conținut
+const P3: React.FC<{k: string; w: number; style?: React.CSSProperties}> = ({k, w, style}) => (
+	<Img src={staticFile(`props3d/${k}.png`)} style={{width: w, display: 'block', filter: 'drop-shadow(0 16px 14px rgba(0,0,0,.45))', ...style}} />
+);
+// Urâta 3D (blender/urata3d.py): un PNG transparent pe cadru, 900×820, picioarele la (427.7, 669.9) – vezi public/urata3d/foot.json
+const U_W = 900, U_H = 820, U_FX = 427.7, U_FY = 669.9;
+const Urata3D: React.FC<{frame: number; x: number; y: number; s: number}> = ({frame, x, y, s}) => (
+	<div style={{position: 'absolute', left: x - U_FX * s, top: y - U_FY * s, width: U_W * s, height: U_H * s}}>
+		<div style={{position: 'absolute', left: U_FX * s - 190 * s, top: U_FY * s - 26 * s, width: 380 * s, height: 52 * s, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0))'}} />
+		<Img src={staticFile(`urata3d/${String(Math.min(frame, 1289)).padStart(4, '0')}.png`)} style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '100%'}} />
+	</div>
+);
+
 // ---------- poziționare ----------
 const Place: React.FC<{x: number; y: number; s?: number; o?: number; r?: number; children: React.ReactNode; anchor?: 'center' | 'bottom'}> = ({x, y, s = 1, o = 1, r = 0, children, anchor = 'center'}) =>
 	s <= 0.001 || o <= 0.001 ? null : (
@@ -310,40 +261,6 @@ const Place: React.FC<{x: number; y: number; s?: number; o?: number; r?: number;
 			{children}
 		</div>
 	);
-
-// ---------- marioneta: poze și emoții pe timeline ----------
-const POSES: [number, Pose][] = [
-	[0, 'idle'], [T.betty, 'up'], [T.betty + 0.9, 'idle'], [T.cine, 'shrug'], [T.ch1 - 0.2, 'idle'],
-	[T.noua, 'point'], [T.doi + 0.5, 'idle'], [T.bettycom, 'point'], [T.dar1 - 0.2, 'idle'], [T.moderne, 'think'], [T.oras, 'shrug'],
-	[T.ch2, 'idle'], [T.schimbat, 'point'], [T.linia + 0.8, 'idle'], [T.sai, 'up'], [T.paine - 0.3, 'idle'],
-	[T.regula, 'think'], [T.care, 'shrug'], [T.ch3 + 0.3, 'idle'], [T.grane, 'point'], [T.iar - 0.2, 'idle'],
-	[T.secara, 'point'], [T.urata2 - 0.1, 'idle'], [T.nu, 'up'], [T.cta, 'wave'],
-];
-const BROWS: [number, number, number][] = [
-	[T.betty, T.betty + 1.1, 1], [T.cine, T.ch1, 1], [T.moderne, T.oras, -0.7], [T.oras, T.ch2, 1],
-	[T.regula, T.care, -0.7], [T.care, T.ch3, 1], [T.iar, T.secara, 1], [T.urata2, T.nu, -0.6], [T.nu, T.cta, 0.8],
-];
-const BLINKS = (() => {
-	const r = rng(9);
-	const out: number[] = [];
-	for (let x = 1.2; x < END; x += 2.2 + r() * 2.2) out.push(x);
-	return out;
-})();
-
-function puppetState(t: number, frame: number) {
-	let i = 0;
-	while (i + 1 < POSES.length && POSES[i + 1][0] <= t) i++;
-	const to = POSES[i][1];
-	const from = i > 0 ? POSES[i - 1][1] : to;
-	const p = eio(lin(t, POSES[i][0], POSES[i][0] + 0.2));
-	let brow = 0;
-	for (const [a, b, v] of BROWS) if (t >= a && t < b) brow = v * eio(lin(t, a, a + 0.12)) * (1 - eio(lin(t, b - 0.12, b)));
-	let blink = 0;
-	for (const b of BLINKS) if (t >= b && t < b + 0.14) blink = Math.sin(((t - b) / 0.14) * Math.PI);
-	const e = t < T.voiceEnd + 0.05 ? (ENV as number[])[Math.min(frame, ENV.length - 1)] ?? 0 : 0;
-	const look: [number, number] = to === 'point' ? [0.9, -0.1] : to === 'think' ? [0.5, -0.7] : [Math.sin(t * 0.7) * 0.25, 0.1];
-	return {from, to, p, mouth: clamp(e * 1.25), blink, brow, look, wave: t * 9, e};
-}
 
 // ---------- SFX ----------
 const SFX: [number, string, number][] = [
@@ -462,14 +379,14 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 				{ch === 4 && <div style={{position: 'absolute', inset: 0, opacity: sceneIn}}><CtaScene t={t} /></div>}
 
 				{/* ---- hook: pâinea misterioasă, apoi numele ei ---- */}
-				<Place x={830} y={1180} s={vis(t, T.galati + 1.3, T.ch1 - 0.25)} r={Math.sin(t * 3) * 4}>
+				<Place x={880} y={1010} s={0.85 * vis(t, T.galati + 1.3, T.ch1 - 0.25)} r={Math.sin(t * 3) * 4}>
 					<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, filter: t < T.betty ? 'brightness(.35)' : 'none'}}>
-						<Loaf w={260} />
+						<P3 k="paine" w={300} />
 						<Chip text={t < T.betty ? '???' : 'BETTY CEA URÂTĂ'} />
 					</div>
 				</Place>
 				{t >= T.betty && t < T.betty + 0.5 ? (
-					<div style={{position: 'absolute', left: 830 - 200, top: 1180 - 200, width: 400, height: 400, borderRadius: 200, border: `8px solid ${GOLD}`, opacity: 1 - lin(t, T.betty, T.betty + 0.5), transform: `scale(${0.5 + lin(t, T.betty, T.betty + 0.5)})`}} />
+					<div style={{position: 'absolute', left: 880 - 200, top: 1010 - 200, width: 400, height: 400, borderRadius: 200, border: `8px solid ${GOLD}`, opacity: 1 - lin(t, T.betty, T.betty + 0.5), transform: `scale(${0.5 + lin(t, T.betty, T.betty + 0.5)})`}} />
 				) : null}
 
 				{/* ---- capitolul 1: calendar, brutăria, fabrica întunecată ---- */}
@@ -498,11 +415,11 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 					<div style={{position: 'absolute', left: -50, top: FLOOR - 250, transform: `translateX(${(1 - eio(lin(t, T.linia, T.linia + 0.45))) * 1200}px)`}}>
 						<Belt offset={t * 220} />
 						{Array.from({length: 9}, (_, i) => {
-							const Pc = [Loaf, Cozonac, Amandina, Ecler, Savarina][i % 5];
+							const k = ['paine', 'cozonac', 'amandina', 'ecler', 'savarina'][i % 5];
 							const x = (((i * 150 - t * 220) % 1350) + 1350) % 1350 - 100;
 							return (
-								<div key={i} style={{position: 'absolute', left: x, top: -[56, 70, 92, 44, 100][i % 5]}}>
-									<Pc w={[110, 110, 80, 120, 90][i % 5]} />
+								<div key={i} style={{position: 'absolute', left: x, top: 26, transform: 'translateY(-100%)'}}>
+									<P3 k={k} w={[150, 130, 72, 160, 110][i % 5]} />
 								</div>
 							);
 						})}
@@ -515,7 +432,7 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 					return (
 						<Place key={p.key} x={pos[0]} y={pos[1]} s={s} r={Math.sin(t * 2 + k) * 3}>
 							<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
-								<p.C w={p.w * 1.5} />
+								<P3 k={p.key === 'amandina' ? 'amandina' : p.key} w={{paine: 250, cozonac: 230, amandina: 140, ecler: 270, savarina: 190}[p.key]} />
 								<Chip text={p.label} />
 							</div>
 						</Place>
@@ -567,18 +484,16 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 						<Chip text="SECARĂ" />
 					</div>
 				</Place>
-				<Place x={865} y={1220} s={vis(t, T.cartofi, T.cta - 0.2)} r={Math.sin(t * 2 + 1) * 4}>
+				<Place x={880} y={1040} s={vis(t, T.cartofi, T.cta - 0.2)} r={Math.sin(t * 2 + 1) * 4}>
 					<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
-						<Potato />
+						<P3 k="cartof" w={200} />
 						<Chip text="CARTOFI" />
 					</div>
 				</Place>
 
 				{/* marioneta */}
 				{ch < 4 ? (
-					<div style={{position: 'absolute', left: heroX - 280, top: heroY - 560, width: 560, height: 560, transform: `scale(${heroIn * breathe}, ${heroIn / breathe})`, transformOrigin: '50% 100%'}}>
-						<Puppet s={ps} size={560} />
-					</div>
+					<div style={{position: 'absolute', inset: 0, transform: `scale(${heroIn})`}}><Urata3D frame={frame} x={heroX} y={heroY - 20} s={0.9} /></div>
 				) : null}
 
 				{/* texte plutitoare */}
@@ -677,9 +592,7 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 							</div>
 						);
 					})()}
-					<div style={{position: 'absolute', left: 900 - 170, top: 1470, width: 340, height: 340, transform: `translateY(${(1 - popS(t, T.cta + 1.2)) * 400}px)`}}>
-						<Puppet s={{...ps, to: 'wave', from: 'wave', p: 1, mouth: ps.mouth}} size={340} />
-					</div>
+					<div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - popS(t, T.cta + 1.2)) * 400}px)`}}><Urata3D frame={frame} x={905} y={1835} s={0.5} /></div>
 				</>
 			) : null}
 

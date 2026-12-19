@@ -1,4 +1,4 @@
-# RAPORT – Betty-Com, TikTok animat (v2, stil Mr. Loophole)
+# RAPORT – Betty-Com, TikTok animat (v3: stil Mr. Loophole + Urâta și produsele în 3D Blender)
 
 Data: 19.12.2026. Format: 9:16, 1080×1920, 30 fps, 43,0 s. Voce ElevenLabs `YGio8qoAkHsJOADE3EtZ` (eleven_v3, cu tag-uri de emoție, ca la finance).
 v1 (Blender 3D) a fost respinsă de om: „pare totul extrem de cheap”. v2 copiază ce face să meargă stilul finance: vector flat cu contur gros, fundal cu oraș noaptea, carduri închise cu chenar auriu și cifre aurii strălucitoare, progress tracker pe capitole (1992 → FABRICA → REGULA), ștampile, subtitrare cu cuvântul curent în galben, element nou la fiecare 1–3 s, pe cuvânt.
@@ -19,6 +19,11 @@ v1 (Blender 3D) a fost respinsă de om: „pare totul extrem de cheap”. v2 cop
 | 11 | Muzica: sub voce, dar audibilă | ~15 dB sub voce (RMS activ), +7 dB după ultima frază, fade-out 0,9 s; master -14,9 LUFS, vârf -1,1…-1,3 dBFS | ✅ (de ales melodia) |
 | 12 | Afirmații verificate | faptele doar de pe bettycom.ro (`SCRIPT.md`); adresa fabricii: site-ul spune doar „punct de lucru Str. Lemnari 9” | ⚠️ de confirmat |
 | 13 | Răspuns doar în română | da | ✅ |
+
+## v3 (corectura omului: „fă-o mai veselă, mai mișto, 3D, joacă-te cu Blender, lumini, cameră”)
+- Urâta refăcută 3D în Blender: crustă cu relief și luciu, ochi mari lucioși, zâmbet deschis, bonetă de brutar, mănuși, adidași roșii; lumini: cheie caldă, umplere rece, contur auriu + rece, sus; cameră 72 mm ușor de jos.
+- Animată pe aceeași cronologie ca clipul (`video/src/timeline.ts` → `blender/puppet_frames.json`): poze, gură pe energia vocii, clipit, sprâncene, privire.
+- Produsele (pâine, cozonac, amandină, ecler, savarină, cartof) în 3D, pe bandă și în grilă.
 
 ## Ce n-am putut verifica
 - Intonația vocii cu tag-uri de emoție (o pot doar transcrie) – trebuie ascultată.
