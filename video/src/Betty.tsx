@@ -182,14 +182,20 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 			<div style={{position: 'absolute', inset: 0, transform: `translate(${sh}px, 0) scale(${cam})`, transformOrigin: '50% 62%'}}>
 
 				{/* ---- hook: pâinea misterioasă, apoi numele ei ---- */}
-				<Place x={880} y={1010} s={0.85 * vis(t, T.galati + 1.3, T.ch1 - 0.25)} r={Math.sin(t * 3) * 4}>
-					<div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, filter: t < T.betty ? 'brightness(.35)' : 'none'}}>
-						<P3 k="paine" w={300} />
+				<Place x={830} y={780} s={vis(t, T.galati + 1.3, T.ch1 - 0.25)} r={Math.sin(t * 3) * 4}>
+					<div style={{display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', gap: 12}}>
+						{/* poza produsului de pe bettycom.ro, într-un card sticker; ascunsă („???”) până la nume */}
+						<div style={{position: 'relative', width: 270, height: 420, background: '#fff', border: `6px solid ${INK}`, borderRadius: 26, boxShadow: `0 10px 0 ${INK}`, overflow: 'hidden'}}>
+							<Img src={staticFile('assets/urata_produs.jpg')} style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', filter: `brightness(${lerp(0.12, 1, eout(lin(t, T.betty - 0.05, T.betty + 0.2)))}) blur(${lerp(6, 0, eout(lin(t, T.betty - 0.05, T.betty + 0.2)))}px)`}} />
+							{t < T.betty + 0.2 ? (
+								<div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: ANTON, fontSize: 150, opacity: 1 - lin(t, T.betty - 0.05, T.betty + 0.15), ...popText('#fff', 6)}}>?</div>
+							) : null}
+						</div>
 						<Chip text={t < T.betty ? '???' : 'BETTY CEA URÂTĂ'} />
 					</div>
 				</Place>
 				{t >= T.betty && t < T.betty + 0.5 ? (
-					<div style={{position: 'absolute', left: 880 - 200, top: 1010 - 200, width: 400, height: 400, borderRadius: 200, border: `8px solid #fff`, opacity: 1 - lin(t, T.betty, T.betty + 0.5), transform: `scale(${0.5 + lin(t, T.betty, T.betty + 0.5)})`}} />
+					<div style={{position: 'absolute', left: 830 - 200, top: 810 - 200, width: 400, height: 400, borderRadius: 200, border: `8px solid #fff`, opacity: 1 - lin(t, T.betty, T.betty + 0.5), transform: `scale(${0.5 + lin(t, T.betty, T.betty + 0.5)})`}} />
 				) : null}
 
 				{/* ---- capitolul 1: calendar, brutăria, fabrica întunecată ---- */}
@@ -326,7 +332,7 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 
 				{/* texte plutitoare */}
 				{[
-					{a: T.cine + 0.1, b: T.ch1 - 0.2, x: 830, y: 760, txt: 'CINE?!'},
+					{a: T.cine + 0.1, b: T.ch1 - 0.2, x: 290, y: 760, txt: 'CINE?!'},
 					{a: T.oras, b: T.ch2 - 0.1, x: 300, y: 700, txt: 'CUM?'},
 					{a: T.care, b: T.ch3 - 0.1, x: 300, y: 820, txt: 'CARE?'},
 					{a: T.iar + 0.15, b: T.secara - 0.1, x: 800, y: 760, txt: 'URÂTA?'},
