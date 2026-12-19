@@ -1,0 +1,12 @@
+.env
+*.blend1
+__pycache__/
+render/frames/
+# fișierele Epidemic Sound nu se redistribuie (repo public); vezi music/LISTA.md
+music/*.mp3
+music/*.wav
+sfx/*.wav
+render/test100/
+render/preview*/
+render/render.log
+render/captions.ass
