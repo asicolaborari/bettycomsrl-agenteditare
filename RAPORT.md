@@ -28,6 +28,7 @@ v1 (Blender 3D) a fost respinsă de om: „pare totul extrem de cheap”. v2 cop
 ## Corecturi după v3
 - 0:11 (deschiderea Betty-Com): magazin mare în zona sigură TikTok, raze, scântei, „DESCHIS”, Urâta cu mâinile sus, un singur card.
 - Stilul textelor și fundalul (omul: „nu e potrivit stilului nostru”): fundal galben cu iconițe de pâine în mișcare (`video/src/Background.tsx`); cardurile, chipurile, tracker-ul și citatul devin „sticker”: alb, contur gros #1b2030, umbră plină, etichete roșii; textele de pe galben albe cu contur. Poarta de imagine: 0 candidați.
+- Tranziții (omul: „la 0:16 se face tranziția prea brusc, fundalul se schimbă” și „la 0:29 dispare banda prea brusc”): fundalul iese de sub cameră și e identic pe tot clipul (fără zoom resetat la capitol, fără „pop” pe iconițe); camera face un push lent continuu; Urâta alunecă spre centru la capitolul 2 în loc să sară; banda iese spre stânga cu produsele (0,85 s, ease) și apoi se stinge. Regula generală: nimic din fundal nu se schimbă la capitol, iar orice element care pleacă iese animat, niciodată tăiat dintr-un cadru în altul. Poarta de imagine: OK.
 
 ## Ce n-am putut verifica
 - Intonația vocii cu tag-uri de emoție (o pot doar transcrie) – trebuie ascultată.

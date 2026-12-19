@@ -50,12 +50,9 @@ const STEP = 210;
 const COLS = Math.ceil(W / STEP) + 2;
 const ROWS = Math.ceil(H / STEP) + 2;
 
-export const BreadBackground: React.FC<{t: number; chStart: number}> = ({t, chStart}) => {
+export const BreadBackground: React.FC<{t: number}> = ({t}) => {
 	const dx = (t * 38) % STEP;
 	const dy = (t * 26) % STEP;
-	// la fiecare capitol iconițele fac un mic „pop”
-	const k = Math.min(1, Math.max(0, (t - chStart) / 0.45));
-	const chPop = chStart > 0 ? 1 + 0.25 * Math.sin(k * Math.PI) : 1;
 	const cells: React.ReactNode[] = [];
 	for (let r = -1; r < ROWS; r++)
 		for (let c = -1; c < COLS; c++) {
@@ -63,7 +60,7 @@ export const BreadBackground: React.FC<{t: number; chStart: number}> = ({t, chSt
 			const x = c * STEP + (r % 2 ? STEP / 2 : 0) + dx;
 			const y = r * STEP - dy;
 			const rot = ((r * 31 + c * 17) % 40) - 20 + Math.sin(t * 1.4 + r + c * 0.7) * 12;
-			const s = (0.95 + 0.08 * Math.sin(t * 2 + r * 1.3 + c)) * chPop;
+			const s = (0.95 + 0.08 * Math.sin(t * 2 + r * 1.3 + c));
 			cells.push(
 				<g key={`${r}_${c}`} transform={`translate(${x} ${y}) rotate(${rot}) scale(${s * 0.95}) translate(-50 -50)`}>
 					{ICONS[i]}

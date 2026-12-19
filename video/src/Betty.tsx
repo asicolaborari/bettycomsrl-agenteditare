@@ -123,10 +123,9 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 	const t = frame / FPS;
 	const ch = t < T.ch1 ? 0 : t < T.ch2 ? 1 : t < T.ch3 ? 2 : t < T.cta ? 3 : 4;
 	const chStart = [0, T.ch1, T.ch2, T.ch3, T.cta][ch];
-	const sceneIn = ch === 0 ? 1 : eio(lin(t, chStart - 0.02, chStart + 0.22));
 
 	// cameră: push-in lent pe capitol + punch-uri pe momente
-	let cam = 1 + 0.035 * lin(t, chStart, chStart + 8);
+	let cam = 1 + 0.03 * (0.5 - 0.5 * Math.cos((t / 14) * Math.PI * 2)); // push lent continuu, fără salt la capitol
 	cam += 0.05 * eio(lin(t, T.betty, T.betty + 0.25)) * (1 - eio(lin(t, T.cine + 1.0, T.ch1)));
 	cam += 0.12 * eio(lin(t, T.iar, T.iar + 0.35)) * (1 - eio(lin(t, T.urata2 - 0.1, T.urata2 + 0.25)));
 	const shake = (a: number) => (t >= a && t < a + 0.25 ? Math.sin((t - a) * 90) * 10 * (1 - (t - a) / 0.25) : 0);
@@ -134,7 +133,7 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 
 	// marioneta
 	const ps = puppetState(t, frame);
-	const heroX = ch === 1 ? lerp(540, 360, eio(lin(t, T.ch1, T.ch1 + 0.4))) - 40 * eio(lin(t, T.bettycom - 0.25, T.bettycom + 0.1)) * (1 - eio(lin(t, T.moderne - 0.3, T.moderne))) : ch === 4 ? 0 : 540;
+	const heroX = ch === 4 ? 0 : 540 - 180 * eio(lin(t, T.ch1, T.ch1 + 0.4)) * (1 - eio(lin(t, T.ch2 - 0.15, T.ch2 + 0.65))) - 40 * eio(lin(t, T.bettycom - 0.25, T.bettycom + 0.1)) * (1 - eio(lin(t, T.moderne - 0.3, T.moderne))); // alunecă, fără salt între capitole
 	const heroIn = 1; // primul cadru e deja plin (retenție)
 	const breathe = 1 + 0.012 * Math.sin(t * 2.6);
 	const hop = (a: number) => (t >= a && t < a + 0.35 ? -Math.sin(((t - a) / 0.35) * Math.PI) * 38 : 0);
@@ -178,9 +177,9 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 				</Sequence>
 			))}
 
+			{/* fundalul: același pe tot clipul, nu se mișcă odată cu camera */}
+			<BreadBackground t={t} />
 			<div style={{position: 'absolute', inset: 0, transform: `translate(${sh}px, 0) scale(${cam})`, transformOrigin: '50% 62%'}}>
-				{/* fundalul capitolului (cu fade scurt peste cel vechi) */}
-				<BreadBackground t={t} chStart={chStart} />
 
 				{/* ---- hook: pâinea misterioasă, apoi numele ei ---- */}
 				<Place x={880} y={1010} s={0.85 * vis(t, T.galati + 1.3, T.ch1 - 0.25)} r={Math.sin(t * 3) * 4}>
@@ -240,8 +239,8 @@ export const Betty: React.FC<{music?: string; musicVol?: number}> = ({music, mus
 				<Place x={540} y={760} s={vis(t, T.ch2 + 0.05, T.linia + 0.35)}>
 					<Factory lit={lin(t, T.schimbat, T.schimbat + 1.0)} font={ANTON} w={640} />
 				</Place>
-				{t > T.linia - 0.1 && t < T.ch3 + 0.3 ? (
-					<div style={{position: 'absolute', left: -50, top: FLOOR - 250, transform: `translateX(${(1 - eio(lin(t, T.linia, T.linia + 0.45))) * 1200}px)`}}>
+				{t > T.linia - 0.1 && t < T.ch3 + 0.8 ? (
+					<div style={{position: 'absolute', left: -50, top: FLOOR - 250, transform: `translateX(${(1 - eio(lin(t, T.linia, T.linia + 0.45))) * 1200 - eio(lin(t, T.ch3 - 0.15, T.ch3 + 0.7)) * 1250}px)`, opacity: 1 - lin(t, T.ch3 + 0.45, T.ch3 + 0.7)}}>
 						<Belt offset={t * 220} />
 						{Array.from({length: 9}, (_, i) => {
 							const k = ['paine', 'cozonac', 'amandina', 'ecler', 'savarina'][i % 5];
