@@ -25,6 +25,10 @@ v1 (Blender 3D) a fost respinsă de om: „pare totul extrem de cheap”. v2 cop
 - Animată pe aceeași cronologie ca clipul (`video/src/timeline.ts` → `blender/puppet_frames.json`): poze, gură pe energia vocii, clipit, sprâncene, privire.
 - Produsele (pâine, cozonac, amandină, ecler, savarină, cartof) în 3D, pe bandă și în grilă.
 
+## Corecturi după v3
+- 0:11 (deschiderea Betty-Com): magazin mare în zona sigură TikTok, raze, scântei, „DESCHIS”, Urâta cu mâinile sus, un singur card.
+- Stilul textelor și fundalul (omul: „nu e potrivit stilului nostru”): fundal galben cu iconițe de pâine în mișcare (`video/src/Background.tsx`); cardurile, chipurile, tracker-ul și citatul devin „sticker”: alb, contur gros #1b2030, umbră plină, etichete roșii; textele de pe galben albe cu contur. Poarta de imagine: 0 candidați.
+
 ## Ce n-am putut verifica
 - Intonația vocii cu tag-uri de emoție (o pot doar transcrie) – trebuie ascultată.
 - Dacă Lemnari 9 e chiar fabrica.
